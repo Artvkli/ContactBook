@@ -76,12 +76,30 @@ class PhoneDetailSerializer(serializers.ModelSerializer):
 
 class ContactListSerializer(serializers.ModelSerializer):
     """
-    سریالایزر سبک برای لیست مخاطبین (بدون nested سنگین)
+    سریالایزر لیست مخاطبین با اطلاعات کامل مورد نیاز
     """
-    how_met_name = serializers.CharField(source="how_met.name", read_only=True)
+
+    how_met_name = serializers.CharField(
+        source="how_met.name",
+        read_only=True
+    )
+
     categories_names = serializers.SerializerMethodField()
-    behavior_display = serializers.CharField(source="get_behavior_display", read_only=True)
-    phones_count = serializers.IntegerField(source="phones.count", read_only=True)
+
+    behavior_display = serializers.CharField(
+        source="get_behavior_display",
+        read_only=True
+    )
+
+    phones_count = serializers.IntegerField(
+        source="phones.count",
+        read_only=True
+    )
+
+    phones = PhoneSerializer(
+        many=True,
+        read_only=True
+    )
 
     class Meta:
         model = Contact
@@ -89,11 +107,14 @@ class ContactListSerializer(serializers.ModelSerializer):
             "id",
             "fullname",
             "email",
+            "address",
+            "description",
             "behavior",
             "behavior_display",
             "how_met_name",
             "categories_names",
             "phones_count",
+            "phones",
             "created_at",
             "updated_at",
         ]
