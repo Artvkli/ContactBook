@@ -84,7 +84,7 @@ class ContactListSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
-    categories_names = serializers.SerializerMethodField()
+    categories_detail = CategorySerializer(source="categories", many=True, read_only=True)
 
     behavior_display = serializers.CharField(
         source="get_behavior_display",
@@ -112,7 +112,7 @@ class ContactListSerializer(serializers.ModelSerializer):
             "behavior",
             "behavior_display",
             "how_met_name",
-            "categories_names",
+            "categories_detail",
             "phones_count",
             "phones",
             "created_at",
