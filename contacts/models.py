@@ -70,6 +70,7 @@ class Contact(models.Model):
         City, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="contacts", verbose_name="شهر",
     )
+    name_city = models.CharField(max_length=50)
     category = models.ForeignKey(
         Category, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="contacts_as_category", verbose_name="دسته‌بندی",
