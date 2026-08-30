@@ -1,8 +1,14 @@
-
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
 class Category(models.Model):
+    """
+    دسته‌بندی سلسله‌مراتبی.
+    گره‌های ریشه (parent=None) به عنوان «دسته‌بندی» و گره‌های فرزند
+    به عنوان «نقش» زیرمجموعه‌ی همان دسته‌بندی استفاده می‌شوند.
+    مثال: پیمانکار (دسته‌بندی) -> نجار / بنا (نقش‌ها)
+    """
     name = models.CharField(max_length=100, unique=True, verbose_name="نام")
     parent = models.ForeignKey(
         "self", on_delete=models.CASCADE, null=True, blank=True,
@@ -17,6 +23,24 @@ class Category(models.Model):
 
     def __str__(self):
         return f"{self.parent} → {self.name}" if self.parent else self.name
+
+    @property
+    def is_role(self):
+        """آیا این گره یک نقش (زیرمجموعه‌ی یک دسته‌بندی) است؟"""
+        return self.parent_id is not None
+
+
+class City(models.Model):
+    name = models.CharField(max_length=100, unique=True, verbose_name="شهر")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ایجاد")
+
+    class Meta:
+        verbose_name = "شهر"
+        verbose_name_plural = "شهرها"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
 
 
 class HowMet(models.Model):
@@ -40,10 +64,23 @@ class Contact(models.Model):
         OTHER = "other", "دیگر"
 
     fullname = models.CharField(max_length=100, verbose_name="نام و نام خانوادگی")
-    email = models.EmailField(blank=True, null=True, verbose_name="ایمیل")
+    website = models.URLField(blank=True, null=True, verbose_name="آدرس اینترنتی")
     address = models.TextField(blank=True, verbose_name="آدرس")
-    categories = models.ManyToManyField(
-        Category, blank=True, related_name="contacts", verbose_name="دسته‌بندی‌ها",
+    city = models.ForeignKey(
+        City, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="contacts", verbose_name="شهر",
+    )
+    category = models.ForeignKey(
+        Category, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="contacts_as_category", verbose_name="دسته‌بندی",
+        limit_choices_to={"parent__isnull": True},
+        help_text="یک دسته‌بندی ریشه (مثل «پیمانکار»)",
+    )
+    role = models.ForeignKey(
+        Category, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="contacts_as_role", verbose_name="نقش",
+        limit_choices_to={"parent__isnull": False},
+        help_text="یک زیرمجموعه از دسته‌بندی انتخاب‌شده (مثل «نجار»)",
     )
     how_met = models.ForeignKey(
         HowMet, on_delete=models.SET_NULL, null=True, blank=True,
@@ -65,6 +102,18 @@ class Contact(models.Model):
     def __str__(self):
         return self.fullname
 
+    def clean(self):
+
+        if self.role_id and self.category_id:
+            if self.role.parent_id != self.category_id:
+                raise ValidationError(
+                    {"role": "نقش انتخاب‌شده باید زیرمجموعه دسته‌بندی انتخابی باشد."}
+                )
+        if self.role_id and not self.role.is_role:
+            raise ValidationError({"role": "مقدار انتخاب‌شده برای نقش، خودش یک دسته‌بندی ریشه است."})
+        if self.category_id and self.category.is_role:
+            raise ValidationError({"category": "مقدار انتخاب‌شده برای دسته‌بندی نباید زیرمجموعه باشد."})
+
 
 class Phone(models.Model):
     category = models.CharField(max_length=50, verbose_name="نوع شماره")
@@ -81,4 +130,3 @@ class Phone(models.Model):
 
     def __str__(self):
         return self.phone
-

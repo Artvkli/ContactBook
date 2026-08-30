@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, HowMet, Contact, Phone
+from .models import Category, City, HowMet, Contact, Phone
 
 
 class PhoneInline(admin.TabularInline):
@@ -14,6 +14,12 @@ class CategoryAdmin(admin.ModelAdmin):
     list_filter = ("parent",)
 
 
+@admin.register(City)
+class CityAdmin(admin.ModelAdmin):
+    list_display = ("name", "created_at")
+    search_fields = ("name",)
+
+
 @admin.register(HowMet)
 class HowMetAdmin(admin.ModelAdmin):
     list_display = ("name", "created_at")
@@ -22,10 +28,10 @@ class HowMetAdmin(admin.ModelAdmin):
 
 @admin.register(Contact)
 class ContactAdmin(admin.ModelAdmin):
-    list_display = ("fullname", "email", "behavior", "how_met", "created_at")
-    list_filter = ("behavior", "categories", "how_met")
-    search_fields = ("fullname", "email", "description")
-    filter_horizontal = ("categories",)
+    list_display = ("fullname", "website", "category", "role", "city", "behavior", "created_at")
+    list_filter = ("behavior", "category", "role", "city", "how_met")
+    search_fields = ("fullname", "website", "description")
+    autocomplete_fields = ("category", "role", "city", "how_met")
     inlines = [PhoneInline]
 
 
