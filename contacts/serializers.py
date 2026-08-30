@@ -93,6 +93,8 @@ class ContactListSerializer(serializers.ModelSerializer):
             "behavior_display",
             "how_met_name",
             "phones",
+            "address",
+            "description",
             "created_at",
             "updated_at",
         ]
