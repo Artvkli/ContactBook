@@ -9,7 +9,10 @@ class Category(models.Model):
     به عنوان «نقش» زیرمجموعه‌ی همان دسته‌بندی استفاده می‌شوند.
     مثال: پیمانکار (دسته‌بندی) -> نجار / بنا (نقش‌ها)
     """
-    name = models.CharField(max_length=100, unique=True, verbose_name="نام")
+    name = models.CharField(
+        max_length=100, blank=True, null=True, default="",
+        verbose_name="نام",
+    )
     parent = models.ForeignKey(
         "self", on_delete=models.CASCADE, null=True, blank=True,
         related_name="children", verbose_name="دسته‌بندی والد",
@@ -22,7 +25,7 @@ class Category(models.Model):
         ordering = ["name"]
 
     def __str__(self):
-        return f"{self.parent} → {self.name}" if self.parent else self.name
+        return f"{self.parent} → {self.name}" if self.parent else (self.name or "")
 
     @property
     def is_role(self):
@@ -31,7 +34,10 @@ class Category(models.Model):
 
 
 class City(models.Model):
-    name = models.CharField(max_length=100, unique=True, verbose_name="شهر")
+    name = models.CharField(
+        max_length=100, blank=True, null=True, default="",
+        verbose_name="شهر",
+    )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ایجاد")
 
     class Meta:
@@ -40,11 +46,14 @@ class City(models.Model):
         ordering = ["name"]
 
     def __str__(self):
-        return self.name
+        return self.name or ""
 
 
 class HowMet(models.Model):
-    name = models.CharField(max_length=100, unique=True, verbose_name="نحوه آشنایی")
+    name = models.CharField(
+        max_length=100, blank=True, null=True, default="",
+        verbose_name="نحوه آشنایی",
+    )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ایجاد")
 
     class Meta:
@@ -53,7 +62,7 @@ class HowMet(models.Model):
         ordering = ["name"]
 
     def __str__(self):
-        return self.name
+        return self.name or ""
 
 
 class Contact(models.Model):
@@ -63,37 +72,90 @@ class Contact(models.Model):
         COLD = "cold", "سرد"
         OTHER = "other", "دیگر"
 
-    fullname = models.CharField(max_length=100, verbose_name="نام و نام خانوادگی")
-    website = models.URLField(blank=True, null=True, verbose_name="آدرس اینترنتی")
-    address = models.TextField(blank=True, verbose_name="آدرس")
+    fullname = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        default="",
+        verbose_name="نام و نام خانوادگی",
+    )
+
+    website = models.URLField(
+        blank=True,
+        null=True,
+        verbose_name="آدرس اینترنتی",
+    )
+
+    address = models.TextField(
+        blank=True,
+        null=True,
+        default="",
+        verbose_name="آدرس",
+    )
+
     city = models.ForeignKey(
-        City, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name="contacts", verbose_name="شهر",
+        City,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="contacts",
+        verbose_name="شهر",
     )
-    name_city = models.CharField(max_length=50)
+
+    name_city = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True,
+        default="",
+    )
+
     category = models.ForeignKey(
-        Category, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name="contacts_as_category", verbose_name="دسته‌بندی",
+        Category,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="contacts_as_category",
+        verbose_name="دسته‌بندی",
         limit_choices_to={"parent__isnull": True},
-        help_text="یک دسته‌بندی ریشه (مثل «پیمانکار»)",
     )
+
     role = models.ForeignKey(
-        Category, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name="contacts_as_role", verbose_name="نقش",
+        Category,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="contacts_as_role",
+        verbose_name="نقش",
         limit_choices_to={"parent__isnull": False},
-        help_text="یک زیرمجموعه از دسته‌بندی انتخاب‌شده (مثل «نجار»)",
     )
+
     how_met = models.ForeignKey(
-        HowMet, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name="contacts", verbose_name="نحوه آشنایی",
+        HowMet,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="contacts",
+        verbose_name="نحوه آشنایی",
     )
-    description = models.TextField(blank=True, verbose_name="توضیحات")
+
+    description = models.TextField(
+        blank=True,
+        null=True,
+        default="",
+        verbose_name="توضیحات",
+    )
+
     behavior = models.CharField(
-        max_length=30, choices=Behavior.choices,
-        default=Behavior.OTHER, verbose_name="رفتار",
+        max_length=30,
+        choices=Behavior.choices,
+        default=Behavior.OTHER,
+        blank=True,
+        null=True,
+        verbose_name="رفتار",
     )
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ایجاد")
-    updated_at = models.DateTimeField(auto_now=True, verbose_name="آخرین بروزرسانی")
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = "مخاطب"
@@ -101,7 +163,7 @@ class Contact(models.Model):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return self.fullname
+        return self.fullname or ""
 
     def clean(self):
 
@@ -117,11 +179,29 @@ class Contact(models.Model):
 
 
 class Phone(models.Model):
-    category = models.CharField(max_length=50, verbose_name="نوع شماره")
-    phone = models.CharField(max_length=20, verbose_name="شماره تلفن")
+    category = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True,
+        default="",
+        verbose_name="نوع شماره",
+    )
+
+    phone = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True,
+        default="",
+        verbose_name="شماره تلفن",
+    )
+
     contact = models.ForeignKey(
-        Contact, on_delete=models.CASCADE,
-        related_name="phones", verbose_name="مخاطب",
+        Contact,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="phones",
+        verbose_name="مخاطب",
     )
 
     class Meta:
@@ -130,4 +210,4 @@ class Phone(models.Model):
         ordering = ["category"]
 
     def __str__(self):
-        return self.phone
+        return self.phone or ""

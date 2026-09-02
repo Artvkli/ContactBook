@@ -11,11 +11,15 @@ class CategorySerializer(serializers.ModelSerializer):
     """
     parent_name = serializers.CharField(source="parent.name", read_only=True)
     is_role = serializers.BooleanField(read_only=True)
+    name = serializers.CharField(required=False, allow_blank=True, allow_null=True)
 
     class Meta:
         model = Category
         fields = ["id", "name", "parent", "parent_name", "is_role", "created_at"]
         read_only_fields = ["id", "created_at"]
+        extra_kwargs = {
+            "parent": {"required": False, "allow_null": True},
+        }
 
     def validate_parent(self, value):
         instance = getattr(self, "instance", None)
@@ -37,6 +41,8 @@ class CategoryTreeSerializer(serializers.ModelSerializer):
 
 
 class CitySerializer(serializers.ModelSerializer):
+    name = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+
     class Meta:
         model = City
         fields = ["id", "name", "created_at"]
@@ -44,6 +50,8 @@ class CitySerializer(serializers.ModelSerializer):
 
 
 class HowMetSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+
     class Meta:
         model = HowMet
         fields = ["id", "name", "created_at"]
@@ -57,6 +65,10 @@ class PhoneSerializer(serializers.ModelSerializer):
     class Meta:
         model = Phone
         fields = ["id", "category", "phone"]
+        extra_kwargs = {
+            "category": {"required": False, "allow_blank": True, "allow_null": True},
+            "phone": {"required": False, "allow_blank": True, "allow_null": True},
+        }
 
 
 class PhoneDetailSerializer(serializers.ModelSerializer):
@@ -65,6 +77,11 @@ class PhoneDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Phone
         fields = ["id", "category", "phone", "contact", "contact_fullname"]
+        extra_kwargs = {
+            "category": {"required": False, "allow_blank": True, "allow_null": True},
+            "phone": {"required": False, "allow_blank": True, "allow_null": True},
+            "contact": {"required": False, "allow_null": True},
+        }
 
 
 class ContactListSerializer(serializers.ModelSerializer):
@@ -133,6 +150,18 @@ class ContactDetailSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
+        extra_kwargs = {
+            "fullname": {"required": False, "allow_blank": True, "allow_null": True},
+            "website": {"required": False, "allow_blank": True, "allow_null": True},
+            "address": {"required": False, "allow_blank": True, "allow_null": True},
+            "city": {"required": False, "allow_null": True},
+            "name_city": {"required": False, "allow_blank": True, "allow_null": True},
+            "category": {"required": False, "allow_null": True},
+            "role": {"required": False, "allow_null": True},
+            "how_met": {"required": False, "allow_null": True},
+            "description": {"required": False, "allow_blank": True, "allow_null": True},
+            "behavior": {"required": False, "allow_blank": True, "allow_null": True},
+        }
 
     def validate(self, attrs):
         # اگر category/role موجود نبود (مثلا در PATCH)، از نمونه‌ی فعلی بخوان
